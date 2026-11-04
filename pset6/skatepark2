@@ -1,0 +1,8 @@
+import json
+
+f = open("ramps.json")
+ramps = json.load(f)
+f.close()
+
+for k, v in ramps.items():
+    print(f"{k}s favorite ramp is {v}")

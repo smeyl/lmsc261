@@ -1,0 +1,18 @@
+import json
+
+def check_age_experience(skaters):
+    for skater in skaters:
+        name = skater.get("name")
+        age = skater.get("age")
+        is_experienced = skater.get("is_experienced")
+
+        if (age >= 13 and is_experienced):
+            print(f"Hi {name}, welcome to the skate park!")
+
+try:
+    f = open("skaters.json")
+    skaters = json.load(f)
+    f.close()
+    check_age_experience(skaters)
+except FileNotFoundError:
+    print("Couldn't find skaters.json")
