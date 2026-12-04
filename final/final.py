@@ -5,6 +5,8 @@ import json
 
 API_KEY = ""
 
+matches = []
+
 def load_cats_from_file(filename="cats.json"):
     try:
         data_json = open(filename)
@@ -34,12 +36,40 @@ def find_matches(cats, max_fee, want_age, need_kids):
 
     return sorted(found, key=lambda m: m['score'], reverse=True)
 
-#UI
+def make_text(found):
+    text = ""
+    for m in found:
+        cat = m['cat']
+        text += f"{cat['name']}  ({m['score']}% match)\n"
+        text += f"{cat['age_group']}, {cat['color']}\n"
+        text += f"{cat['shelter']}  -  fee ${cat['fee']}\n"
+        text += f"\"{cat['bio']}\"\n"
+        text += "----------------------\n"
+    return text
+
+def save_pressed():
+    if len(matches) == 0:
+        status_label.configure(text="find some cats before saving")
+        return
+
+    path = filedialog.asksaveasfilename(defaultextension=".txt", initialfile="my_cat_shortlist")
+    if path == "":
+        return
+
+    file = open(path, "w")
+    file.write("MY CAT SHORTLIST\n\n")
+    file.write(make_text(matches))
+    file.close()
+    status_label.configure(text="shortlist saved!")
+
+#UI___________________________________________________
 
 root = tk.CTk()
 root.geometry("620x620")
 
 def find_pressed():
+    global matches
+
     try:
         max_fee = int(fee_entry.get())
     except ValueError:
@@ -50,11 +80,19 @@ def find_pressed():
     if cats is None:
         status_label.configure(text="cats.json not found")
         return
-    found = find_matches(cats, max_fee, age_box.get(), kids_check.get() == 1)
 
-    for m in found:
-        print(m['cat']['name'], m['score'])
-    status_label.configure(text=f"{len(found)} cats found")
+    found = find_matches(cats, max_fee, age_box.get(), kids_check.get() == 1)
+    matches = found
+
+    output_box.delete("1.0", "end")
+    if len(found) == 0:
+        output_box.insert("1.0", "no cats found, try loosening your picks :(")
+        status_label.configure(text="0 cats found")
+        return
+
+    output_box.insert("1.0", make_text(found))
+    status_label.configure(text=f"{len(found)} cats are waiting for you!")
+
 
 find_button = tk.CTkButton(root, text="Find my cat", command=find_pressed)
 find_button.grid(column=0, row=0)
@@ -70,5 +108,11 @@ age_box.grid(column=0, row=3)
 
 kids_check = tk.CTkCheckBox(root, text="Good with kids")
 kids_check.grid(column=0, row=4)
+
+output_box = tk.CTkTextbox(root, height=260)
+output_box.grid(column=0, row=5)
+
+save_button = tk.CTkButton(root, text="Save shortlist", command=save_pressed)
+save_button.grid(column=0, row=6)
 
 root.mainloop()
